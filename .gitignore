@@ -17,3 +17,6 @@ frontend/.env.local
 
 # Local file storage
 backend/data/
+
+# Local uploads when the backend runs from the repo root
+/data/
