@@ -208,3 +208,17 @@ Add the channel in Creator studio, then **Connect stats**: the owner signs in on
 | Instagram | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | `<backend>/api/channels/oauth/instagram/callback` | Meta app, *Instagram API with Instagram login* (`instagram_business_basic`, `instagram_business_manage_insights`). Business or Creator accounts only; app testers work at once, others need Meta's app review. |
 
 Instagram does not report views without insights, so its engagement is likes and comments per post as a share of followers; the app says so next to the number.
+
+### Book types
+
+Eleven types, grouped in the Book studio. Each one sets its size, cover and page colour, and **Create & auto-fill** builds a different first draft:
+
+| Group | Type | First draft |
+|---|---|---|
+| For a trip | Classic photo book, Travel journal, Coverage atlas | A page per memory, map page, closing note |
+| | Pocket mini | One photo per page |
+| For life moments | Family album, Wedding & honeymoon, Pilgrimage book | Own cover line, page colour and closing page |
+| | Kids' travel diary | Adds a fill-in "travel passport" page and a "my favourite part" page |
+| Gifts and keepsakes | My year of travel | A chapter page for each Ethiopian month that has memories |
+| | Wall calendar | 13 Ethiopian months (incl. Pagume), each with a photo, its Gregorian dates and fixed holidays (Enkutatash, Meskel, Genna, Timket, Adwa, Labour Day, Patriots' Day, Ginbot 20). Fasika and the Eid holidays move each year, so you add them by hand. |
+| | Custom request | Describe it; the team designs it |

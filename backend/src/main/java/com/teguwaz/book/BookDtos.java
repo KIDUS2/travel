@@ -21,7 +21,7 @@ public final class BookDtos {
     public record BookRequest(
             @NotBlank @Size(max = 160) String title,
             UUID tripId,
-            @NotBlank @Pattern(regexp = "classic|journal|atlas|mini|custom") String bookType,
+            @NotBlank @Pattern(regexp = "classic|journal|atlas|mini|family|wedding|pilgrimage|kids|year|calendar|custom") String bookType,
             JsonNode settings,
             JsonNode pages) {
     }

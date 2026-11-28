@@ -87,7 +87,7 @@ export interface ApiErrorBody {
 
 // ---- Books (Feature 3) ----
 
-export type BookType = 'classic' | 'journal' | 'atlas' | 'mini' | 'custom';
+export type BookType = 'classic' | 'journal' | 'atlas' | 'mini' | 'family' | 'wedding' | 'pilgrimage' | 'kids' | 'year' | 'calendar' | 'custom';
 export type PageLayout = 'cover' | 'title' | 'full-photo' | 'photo-text' | 'two-photos' | 'grid-3' | 'story' | 'map';
 export type PageBackground = 'white' | 'cream' | 'green' | 'tibeb';
 export type BookSize = 'a4-landscape' | 'a4-portrait' | 'a5-portrait' | 'square';

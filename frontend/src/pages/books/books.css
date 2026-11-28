@@ -82,3 +82,7 @@
 .summary-specs dd { margin: 0; font-weight: 600; }
 .summary-card .btn { width: 100%; }
 @media (max-width: 960px) { .create-aside { position: static; } }
+.type-group { font-size: 13px; font-weight: 700; color: var(--muted); }
+.type-calendar { position: relative; border-radius: 4px; overflow: hidden; }
+.type-calendar .rings { position: absolute; top: 4px; left: 8px; right: 8px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 4px, transparent 4px 10px); }
+.type-calendar .grid { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 45%; background: #fff; opacity: 0.9; background-image: repeating-linear-gradient(90deg, transparent 0 7px, #e0d6c3 7px 8px), repeating-linear-gradient(0deg, transparent 0 7px, #e0d6c3 7px 8px); }

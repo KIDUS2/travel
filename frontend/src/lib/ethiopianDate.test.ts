@@ -21,3 +21,17 @@ describe('toEthiopian', () => {
     expect(formatEthiopianAm(new Date(2026, 10, 18))).toBe('ኅዳር 9 ቀን 2019 ዓ.ም');
   });
 });
+
+describe('fromEthiopian', () => {
+  it('converts back to the Gregorian calendar', async () => {
+    const { fromEthiopian, toEthiopian, ethiopianMonthLength } = await import('./ethiopianDate');
+    expect(fromEthiopian(2019, 1, 1).toDateString()).toBe(new Date(2026, 8, 11).toDateString()); // Enkutatash 2019 E.C.
+    expect(fromEthiopian(2018, 4, 29).toDateString()).toBe(new Date(2026, 0, 7).toDateString()); // Genna
+    for (const d of [new Date(2026, 10, 29), new Date(2027, 8, 11), new Date(2024, 1, 29)]) {
+      const e = toEthiopian(d);
+      expect(fromEthiopian(e.year, e.month, e.day).toDateString()).toBe(d.toDateString());
+    }
+    expect(ethiopianMonthLength(2019, 13)).toBe(6);
+    expect(ethiopianMonthLength(2018, 13)).toBe(5);
+  });
+});

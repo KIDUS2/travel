@@ -10,7 +10,7 @@ import { formatEthiopianAm } from '../../lib/ethiopianDate';
 import { useAsync } from '../../lib/useAsync';
 import { Book3D } from './Book3D';
 import { BookPreview } from './BookPreview';
-import { BOOK_TYPES, DEFAULT_SETTINGS, PAGE_RATIO, SIZE_LABEL, autoGenerate, mapPageText } from './layouts';
+import { BOOK_GROUPS, BOOK_TYPES, DEFAULT_SETTINGS, PAGE_RATIO, SIZE_LABEL, autoGenerate, bookTypeDef, calendarYear, mapPageText } from './layouts';
 import { buildPageContext } from './pageContext';
 import type { PageContext } from './PageView';
 import './books.css';
@@ -45,7 +45,15 @@ export function Books() {
   const trip = trips.find((t) => t.id === tripId);
   const tripMemories = tripMemQ.data?.items ?? [];
   const settings: BookSettings = { ...DEFAULT_SETTINGS, size: chosen.size, cover, includeMap };
-  const title = trip?.name ?? 'My Ethiopia';
+  const title = type === 'calendar' ? `${trip?.name ?? 'Our Ethiopia'} · ${calendarYear()} ዓ.ም`
+    : type === 'year' ? 'My year of travel'
+      : trip?.name ?? 'My Ethiopia';
+  const chooseType = (t: BookType) => {
+    const def = bookTypeDef(t);
+    setType(t);
+    setCover(def.cover);
+    setIncludeMap(def.includeMap);
+  };
 
   // Live cover for the summary: same rules the real book uses.
   const firstPhoto = [...tripMemories].sort((a, b) => a.happenedAt.localeCompare(b.happenedAt))
@@ -61,7 +69,7 @@ export function Books() {
     setBusy(autoFill ? 'auto' : 'blank');
     setError(null);
     try {
-      const pages = autoGenerate({ title, travelerName: name, trip, memories: autoFill ? tripMemories : [], settings })
+      const pages = autoGenerate({ title, travelerName: name, trip, memories: autoFill ? tripMemories : [], settings, bookType: type })
         // The map page always reflects the trip, even in a blank book.
         .map((p) => (p.layout === 'map' ? { ...p, slots: mapPageText(tripMemories) } : p));
       const book = await api.createBook({ title, tripId: tripId || null, bookType: type, settings, pages });
@@ -165,31 +173,44 @@ export function Books() {
                 <span className="step-num">1</span>
                 <div className="step-body">
                   <h3 className="step-title">Choose a book type</h3>
-                  <div role="radiogroup" aria-label="Book type" className="type-grid">
-                    {BOOK_TYPES.map((t) => {
-                      const h = 62;
-                      const w = Math.round(h * PAGE_RATIO[t.size] * (t.id === 'mini' ? 0.9 : 1));
-                      return (
-                        <button key={t.id} type="button" role="radio" aria-checked={type === t.id} className="type-card" onClick={() => setType(t.id)}>
-                          {type === t.id ? <span className="type-check" aria-hidden="true">✓</span> : null}
-                          <span className="type-shape-wrap">
-                            {t.id === 'custom' ? (
-                              <span style={{ width: 70, height: h, borderRadius: 6, border: '2px dashed #A89C80', display: 'grid', placeItems: 'center', color: '#8A7D63' }}><Icon name="star" size={22} /></span>
-                            ) : (
-                              <span className="type-shape" style={{ width: w, height: t.id === 'mini' ? w : h, background: t.thumb }}>
-                                {t.band ? <span className="band" /> : null}
-                              </span>
-                            )}
-                          </span>
-                          <span className="stack" style={{ gap: 2 }}>
-                            <strong style={{ fontSize: 15 }}>{t.name}</strong>
-                            <span className="am small" style={{ color: 'var(--green-600)' }}>{t.am}</span>
-                            <span className="muted small" style={{ lineHeight: 1.4 }}>{t.spec}</span>
-                          </span>
-                          {t.popular ? <span className="tag solid-yellow" style={{ fontSize: 11 }}>MOST POPULAR</span> : null}
-                        </button>
-                      );
-                    })}
+                  <div role="radiogroup" aria-label="Book type" className="stack" style={{ gap: 18 }}>
+                    {BOOK_GROUPS.map((g) => (
+                      <div key={g.id} className="stack" style={{ gap: 8 }}>
+                        <span className="type-group">{g.name} <span className="am">· {g.am}</span></span>
+                        <div className="type-grid">
+                          {BOOK_TYPES.filter((t) => t.group === g.id).map((t) => {
+                            const h = 62;
+                            const square = t.size === 'square';
+                            const w = Math.round(h * PAGE_RATIO[t.size] * (square ? 0.9 : 1));
+                            return (
+                              <button key={t.id} type="button" role="radio" aria-checked={type === t.id} className="type-card" onClick={() => chooseType(t.id)}>
+                                {type === t.id ? <span className="type-check" aria-hidden="true">✓</span> : null}
+                                <span className="type-shape-wrap">
+                                  {t.id === 'custom' ? (
+                                    <span style={{ width: 70, height: h, borderRadius: 6, border: '2px dashed #A89C80', display: 'grid', placeItems: 'center', color: '#8A7D63' }}><Icon name="star" size={22} /></span>
+                                  ) : t.id === 'calendar' ? (
+                                    <span className="type-shape type-calendar" style={{ width: w, height: h, background: t.thumb }}>
+                                      <span className="rings" /><span className="grid" />
+                                    </span>
+                                  ) : (
+                                    <span className="type-shape" style={{ width: w, height: square ? w : h, background: t.thumb }}>
+                                      {t.band ? <span className="band" /> : null}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="stack" style={{ gap: 2 }}>
+                                  <strong style={{ fontSize: 15 }}>{t.name}</strong>
+                                  <span className="am small" style={{ color: 'var(--green-600)' }}>{t.am}</span>
+                                  <span className="muted small" style={{ lineHeight: 1.4 }}>{t.spec}</span>
+                                </span>
+                                {t.popular ? <span className="tag solid-yellow" style={{ fontSize: 11 }}>Most popular</span> : null}
+                                {t.isNew ? <span className="tag green" style={{ fontSize: 11 }}>New</span> : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>

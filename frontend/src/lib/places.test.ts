@@ -36,3 +36,18 @@ describe('groupPhotos', () => {
     expect(groups[1].place?.placeName).toBe('Gondar');
   });
 });
+
+describe('book types', () => {
+  it('builds a 13-month Ethiopian wall calendar with fixed holidays', async () => {
+    const { autoGenerate, DEFAULT_SETTINGS } = await import('../pages/books/layouts');
+    const pages = autoGenerate({ title: 'Our year', travelerName: 'Kidus', memories: [], settings: DEFAULT_SETTINGS, bookType: 'calendar' });
+    expect(pages).toHaveLength(14);
+    const meskerem = pages[1].slots;
+    expect(meskerem.heading).toMatch(/^መስከረም · Meskerem \d{4}$/);
+    expect(meskerem.body).toContain('Enkutatash');
+    expect(meskerem.body).toContain('Meskel');
+    expect(pages[4].slots.body).toContain('Genna');   // Tahsas
+    expect(pages[5].slots.body).toContain('Timket');  // Tir
+    expect(pages[13].slots.heading).toMatch(/^ጳጉሜ/); // Pagume
+  });
+});
